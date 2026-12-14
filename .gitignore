@@ -29,3 +29,4 @@ frontend/
 client/.env 
 server/.env 
 client/ 
+client/ 
