@@ -12,6 +12,7 @@ router.post(
   validate({
     participant_name:  { required: true,  type: 'string', label: 'Full name' },
     participant_email: { required: true,  type: 'email',  label: 'Email address' },
+    participant_phone: { required: true,  type: 'phone',  label: 'Phone number' },
   }),
   eventController.registerForEvent
 );

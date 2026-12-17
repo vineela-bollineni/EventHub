@@ -21,6 +21,20 @@ export default function EventDetails() {
     participant_phone: '',
   });
 
+  // Accepts: 10-digit numbers, optionally prefixed with + and 1–3 digit country code
+  // e.g.  9876543210  |  +919876543210  |  +1 800 555 0100
+  const PHONE_RE = /^\+?[0-9\s\-]{7,15}$/;
+
+  const validatePhone = (value) => {
+    if (!value.trim()) return 'Phone number is required.';
+    const digits = value.replace(/\D/g, '');
+    if (!PHONE_RE.test(value.trim())) return 'Enter a valid phone number.';
+    if (digits.length < 7 || digits.length > 15) return 'Phone number must be 7–15 digits.';
+    return null;
+  };
+
+  const [phoneError, setPhoneError] = useState('');
+
   useEffect(() => {
     api.getEvent(id)
       .then(setEvent)
@@ -31,11 +45,16 @@ export default function EventDetails() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const pErr = validatePhone(form.participant_phone);
+    if (pErr) { setPhoneError(pErr); return; }
+
     setSubmitting(true);
     try {
       const data = await api.registerForEvent(id, form);
       setConfirmation(data);
       setEvent((prev) => ({ ...prev, registered_count: prev.registered_count + 1 }));
+      setPhoneError('');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -157,16 +176,25 @@ export default function EventDetails() {
 
                   <div>
                     <label htmlFor="phone" className="block text-sm font-medium text-slate-700 mb-1">
-                      Phone number
+                      Phone number *
                     </label>
                     <input
                       id="phone"
                       type="tel"
-                      className="input"
+                      required
+                      className={`input ${phoneError ? 'border-red-400 focus:border-red-500 focus:ring-red-100' : ''}`}
                       placeholder="+91 98765 43210"
                       value={form.participant_phone}
-                      onChange={(e) => setForm({ ...form, participant_phone: e.target.value })}
+                      onChange={(e) => {
+                        setForm({ ...form, participant_phone: e.target.value });
+                        if (phoneError) setPhoneError(validatePhone(e.target.value) || '');
+                      }}
+                      onBlur={(e) => setPhoneError(validatePhone(e.target.value) || '')}
                     />
+                    {phoneError && (
+                      <p className="mt-1 text-xs text-red-600">{phoneError}</p>
+                    )}
+                    <p className="mt-1 text-xs text-slate-400">e.g. +91 98765 43210</p>
                   </div>
 
                   <button type="submit" disabled={submitting} className="btn-primary w-full">

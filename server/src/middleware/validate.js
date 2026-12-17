@@ -37,6 +37,12 @@ module.exports = function validate(schema) {
           if (!emailRe.test(String(value)))
             errors.push(`${label} must be a valid email address.`);
         }
+        if (rules.type === 'phone') {
+          const digits = String(value).replace(/\D/g, '');
+          const phoneRe = /^\+?[0-9\s\-]{7,15}$/;
+          if (!phoneRe.test(String(value).trim()) || digits.length < 7 || digits.length > 15)
+            errors.push(`${label} must be a valid phone number (7–15 digits).`);
+        }
       }
     }
 
